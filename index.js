@@ -1,15 +1,28 @@
-import './index.css'
+import express from 'express';
+import mongoose from 'mongoose';
+import userRouter from './Routes/userRoute.js'
+import contactRoute from './Routes/contactRoute.js'
+import { config } from 'dotenv';
+const app  = express();
 
-const SkillItem = props => {
-  const {skill} = props
-  const {imageUrl, name} = skill
 
-  return (
-    <li className="skill">
-      <img src={imageUrl} alt={name} className="skill-img" />
-      <h5>{name}</h5>
-    </li>
-  )
-}
+app.use(express.json());
 
-export default SkillItem
+config({path:'.env'})
+
+mongoose.connect(process.env.MONGO_URI,{
+    dbName: 'Contact_base'
+})
+.then(() => console.log('MongoDB connected'))
+.catch(err => console.log(err));
+
+app.get('/', (req, res)=> {
+    res.json({message: 'on home page'});
+})
+
+app.use('/api/user', userRouter);
+app.use('/api/contact',contactRoute);
+
+
+
+app.listen(process.env.PORT, () => {console.log('server started on port 3000')});
